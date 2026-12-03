@@ -157,3 +157,18 @@ def publication_status(request, publication_key):
     if record.status == 'pending':
         transaction.on_commit(lambda: schedule_publication(publication_key))
     return _response(record)
+
+
+@service_required
+@require_GET
+def publication_operations(request):
+    """Read-only drain status across every API pod's publication workers.
+
+    A worker commits its terminal ledger status atomically with domain writes.
+    Until that transaction commits, other connections still see pending work.
+    Count unknown states as unfinished too; inspection never schedules retries.
+    """
+    pending = Publication.objects.exclude(status__in=('completed', 'failed')).count()
+    response = JsonResponse({'pending': pending})
+    response['Cache-Control'] = 'no-store'
+    return response
