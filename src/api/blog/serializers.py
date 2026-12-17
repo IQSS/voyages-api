@@ -43,10 +43,10 @@ def media_uploads_sub(html):
 		an image in the blog post at the front-end site, naturally, rather than here. we
 		rewrite the html before returning it (until i can find a better system).
 	'''
-	media_uploads_baseurl=site_storage_base_url
-	clean_html=re.sub(f"(?<=src=\").*?{site_storage_base_url}",media_uploads_baseurl,html)
-	clean_html=re.sub(f"(?<=href=\").*?{site_storage_base_url}",media_uploads_baseurl,clean_html)
-	return clean_html
+	# Keep each URL within its own attribute, including multiple inline images.
+	return re.sub(r"""(\b(?:src|href)=["'])[^"']*?""" + re.escape(site_storage_base_url) + "/",
+	              lambda match: match[1] + site_storage_base_url + "/", html)
+
 
 class PostSerializer(serializers.ModelSerializer):
 	authors = PostAuthorSerializer(many=True,read_only=True)
