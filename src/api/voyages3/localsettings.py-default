@@ -90,3 +90,12 @@ LOGGING = {
         },
     },
 }
+
+# FileBrowser uses STATIC_ROOT/uploads locally. Create that directory and
+# grant the API process write access. No cloud configuration is required.
+# To use S3, grant the workload object and list access under static/uploads/
+# and supply the following setting. Leave AWS authentication to boto3.
+# FILEBROWSER_STORAGE = {
+#     "BACKEND": "blog.storage.FileBrowserS3Storage",
+#     "OPTIONS": {"bucket_name": "my-bucket", "location": "static", "region_name": "us-east-1"},
+# }

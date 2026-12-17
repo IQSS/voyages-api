@@ -18,6 +18,7 @@ from django.urls import include,path,re_path
 from django.conf.urls.static import static
 from django.conf import settings
 from filebrowser.sites import site
+from blog.uploads import serve_upload, upload_file
 from rest_framework.authtoken import views
 from rest_framework.schemas import get_schema_view
 from django.views.decorators.csrf import csrf_exempt
@@ -39,6 +40,9 @@ urlpatterns = [
     path('common/',include('common.urls')),
     path('captcha/', include('captcha.urls')),
     path('contrib/', include('contrib.urls')),
+    path('static/uploads/<path:name>', serve_upload),
+    path('filebrowser/upload_file/', upload_file),
+    path('tinymce/upload_file/', upload_file),
     path('filebrowser/', site.urls),
     path('tinymce/', site.urls),
 	re_path(r'^_nested_admin/', include('nested_admin.urls')),
