@@ -58,7 +58,7 @@ class FileBrowserS3Storage(S3Boto3Storage):
                     return item
         raise FileNotFoundError(name)
 
-    def exists(self, name):
+    def isfile(self, name):
         try:
             self._object(name)
             return True
@@ -67,7 +67,21 @@ class FileBrowserS3Storage(S3Boto3Storage):
         except (BotoCoreError, ClientError) as error:
             raise OSError("Could not check object storage") from error
 
-    isfile = exists
+    def exists(self, name):
+        # FileBrowser sorts files and directories together before applying
+        # its exclusion filters. Virtual folders need a timestamp too.
+        try:
+            return self.isfile(name) or self.isdir(name)
+        except (BotoCoreError, ClientError) as error:
+            raise OSError("Could not check directory") from error
+
+    def _first_child(self, name):
+        for root in self.roots:
+            listing = self.client.list_objects_v2(
+                Bucket=self.bucket_name, Prefix=join(root, name) + "/", MaxKeys=1)
+            if listing.get("Contents"):
+                return listing["Contents"][0]
+        return None
 
     def isdir(self, name):
         name = self.path(name)
@@ -75,9 +89,7 @@ class FileBrowserS3Storage(S3Boto3Storage):
             return True
         if name in (self._listing.get() or {}):
             return False
-        return any(self.client.list_objects_v2(
-            Bucket=self.bucket_name, Prefix=join(root, name) + "/", MaxKeys=1,
-        )["KeyCount"] for root in self.roots)
+        return self._first_child(name) is not None
 
     def listdir(self, name):
         name = self.path(name)
@@ -93,13 +105,26 @@ class FileBrowserS3Storage(S3Boto3Storage):
                     if filename:
                         files.setdefault(filename, item)
         self._listing.set({join(name, f): obj for f, obj in files.items()})
+        if name == "uploads":
+            directories.discard("_versions")
         return sorted(directories), sorted(files)
 
     def size(self, name):
-        return self._object(name)["Size"]
+        try:
+            return self._object(name)["Size"]
+        except FileNotFoundError:
+            if self.isdir(name):
+                return 0
+            raise
 
     def get_modified_time(self, name):
-        return self._object(name)["LastModified"]
+        try:
+            return self._object(name)["LastModified"]
+        except FileNotFoundError:
+            child = self._first_child(self.path(name))
+            if not child:
+                raise
+            return child["LastModified"]
 
     def _open(self, name, mode="rb"):
         if mode not in ("r", "rb"):
