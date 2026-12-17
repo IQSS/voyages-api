@@ -24,11 +24,13 @@ from rest_framework.schemas import get_schema_view
 from django.views.decorators.csrf import csrf_exempt
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from django.views.generic import TemplateView
+from django.views.i18n import JavaScriptCatalog
 from voyages3.prometheus import metrics_view
 
 urlpatterns = [
     path('metrics', metrics_view, name='metrics'),
     path('admin/', admin.site.urls),
+    path('jsi18n/', JavaScriptCatalog.as_view()),
     path('tinymce/', include('tinymce.urls')),
     path('voyage/',include('voyage.urls')),
     path('timelapse/',include('timelapse.urls')),
