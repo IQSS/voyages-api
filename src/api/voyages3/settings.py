@@ -15,8 +15,6 @@ from .localsettings import *
 
 from pathlib import Path
 
-from django.core.files.storage import DefaultStorage
-from filebrowser.sites import FileBrowserSite
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -193,18 +191,24 @@ USE_TZ = True
 
 APPEND_SLASH=False
 
-STATIC_ROOT='static'
+STATIC_ROOT = globals().get('STATIC_ROOT', 'static')
 
 STATICFILES_DIRS = [
     "geo/staticfiles"
 ]
 
-# Default FileBrowser site
-site = FileBrowserSite(name='filebrowser')
-site.storage.location = STATIC_ROOT
-site.directory="uploads/"
-site.storage.base_url = "/static/uploads"
-site_storage_base_url = site.storage.base_url
+# FileBrowser is configured once, after Django has loaded localsettings.
+# Other media and collectstatic retain their own Django storage settings.
+FILEBROWSER_STORAGE = globals().get('FILEBROWSER_STORAGE', {
+    'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    'OPTIONS': {'location': STATIC_ROOT, 'base_url': '/static/'},
+})
+FILEBROWSER_DIRECTORY = 'uploads/'
+FILEBROWSER_VERSIONS_BASEDIR = 'uploads/_versions'
+FILEBROWSER_EXCLUDE = (r'^_versions$',)
+FILEBROWSER_OVERWRITE_EXISTING = False
+FILEBROWSER_DEFAULT_PERMISSIONS = None
+site_storage_base_url = '/static/uploads'
 
 TINYMCE_JS_URL="tinymce/tinymce.min.js"
 TINYMCE_DEFAULT_CONFIG = {

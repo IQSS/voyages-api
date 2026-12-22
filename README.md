@@ -138,20 +138,15 @@ The API requires certain media or static files to be available, primarily for th
 	VOYAGES_FRONTEND_BASE_URL="http://127.0.0.1:3000/"
 	OPEN_API_BASE_URL="http://127.0.0.1:8000/"
 
-And the following in the ```settings.py``` file:
+### Blog media
 
-	STATIC_ROOT='static'
-	site = FileBrowserSite(name='filebrowser')
-	site.storage.location = STATIC_ROOT
-	site.directory="uploads/"
-	site.storage.base_url = "/static/uploads"
-	site_storage_base_url = site.storage.base_url
+Create a writable `uploads/` folder under `STATIC_ROOT` for covers, inline
+images, generated thumbnails and linked documents. With the default
+`STATIC_ROOT` this is `static/uploads/`. Local development uses the filesystem
+and requires no AWS credentials for blog uploads. For shared storage and
+configuration in `localsettings.py`, see [Blog uploads](src/api/README.md#blog-uploads).
 
-### Media files use-case 1: the blog
-
-The blog uses the FileBrowserSite mixin to allow our team to upload content (thumbnail images, content-embedded images, and pdfs linked to from the blog) and use it in blog posts. The settings.py variables discussed above require that the following path exists for those assets to be stored to: ```static/uploads```. Be careful, it's easy to end up with extra or missing slashes.
-
-### Media files use-case 2: IIIF manifests
+### IIIF manifests
 
 The document viewer requires our own home-grown manifests. These are uploaded to an S3 bucket, which the frontend then references. The backend will generate these via a manage.py command, but as of june 11, that needs to be updated for this S3 approach.
 

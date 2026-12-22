@@ -18,16 +18,19 @@ from django.urls import include,path,re_path
 from django.conf.urls.static import static
 from django.conf import settings
 from filebrowser.sites import site
+from blog.uploads import serve_upload, upload_file
 from rest_framework.authtoken import views
 from rest_framework.schemas import get_schema_view
 from django.views.decorators.csrf import csrf_exempt
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from django.views.generic import TemplateView
+from django.views.i18n import JavaScriptCatalog
 from voyages3.prometheus import metrics_view
 
 urlpatterns = [
     path('metrics', metrics_view, name='metrics'),
     path('admin/', admin.site.urls),
+    path('jsi18n/', JavaScriptCatalog.as_view()),
     path('tinymce/', include('tinymce.urls')),
     path('voyage/',include('voyage.urls')),
     path('timelapse/',include('timelapse.urls')),
@@ -39,6 +42,9 @@ urlpatterns = [
     path('common/',include('common.urls')),
     path('captcha/', include('captcha.urls')),
     path('contrib/', include('contrib.urls')),
+    path('static/uploads/<path:name>', serve_upload),
+    path('filebrowser/upload_file/', upload_file),
+    path('tinymce/upload_file/', upload_file),
     path('filebrowser/', site.urls),
     path('tinymce/', site.urls),
 	re_path(r'^_nested_admin/', include('nested_admin.urls')),

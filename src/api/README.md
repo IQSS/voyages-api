@@ -530,3 +530,20 @@ For instance:
 			}
 		]
 	}
+
+## Blog uploads
+
+FileBrowser uses Django filesystem storage by default. Create a writable
+`uploads/` directory inside `STATIC_ROOT` and preserve it across deployments.
+The admin, TinyMCE and blog fields use one site. File names in the database
+remain relative to the storage root, including the `uploads/` directory.
+
+In `voyages3/localsettings.py`, set `FILEBROWSER_STORAGE` to a Django
+`BACKEND` and `OPTIONS` mapping to select another FileBrowser-compatible
+backend. The included `blog.storage.FileBrowserS3Storage` extends
+`S3Boto3Storage`. See `localsettings.py-default` for configuration.
+Use a location such as `static`, without the trailing `uploads/`. The workload
+needs list, read, write and delete access to that subtree. An optional
+`read_only_location` adds historical originals to a preview library.
+Serve `/static/uploads/` through Django for remote storage. The rest of
+the static pipeline and other media fields are independent.
